@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b67506d166be44bf4ab2fece7412a5a6, type: 3}
+  m_Name: obj.investigate_camp
+  m_EditorClassIdentifier: LastSignal.Runtime::LastSignal.ObjectiveDefinition
+  id: obj.investigate_camp
+  text: Search the abandoned camp for clues
+  showWhen: []
+  completeWhen: {fileID: 11400000, guid: 0f02c242e5d0c4fc6b96136556011294, type: 2}

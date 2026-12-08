@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7e494aada0a84b83b29f7aebb4dc6b3, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: LastSignal.Runtime::LastSignal.GameConfig
+  survival:
+    maxHealth: 100
+    maxStamina: 100
+    sprintDrainPerSecond: 20
+    staminaRegenPerSecond: 18
+    staminaRegenDelay: 0.8
+    minStaminaToSprint: 25
+    jumpStaminaCost: 8
+    respawnHealthFraction: 0.6
+  objectives:
+  - {fileID: 11400000, guid: c11157dd685e74765ad4e38d7923e5fc, type: 2}
+  - {fileID: 11400000, guid: 507ecc7859e0e478788b8b168c203ed3, type: 2}
+  - {fileID: 11400000, guid: 8d786c6a9a102421396b8d5383c192b8, type: 2}
+  - {fileID: 11400000, guid: c8055985e718e4fb3a324735a32a10dc, type: 2}
+  - {fileID: 11400000, guid: 957881eb93a3145ceab408dc33f1b4ed, type: 2}
+  - {fileID: 11400000, guid: 11ad0e767dc1d4bacb051361b18facbb, type: 2}
+  - {fileID: 11400000, guid: 453eaa7b260294f97a31c3657b2df34d, type: 2}
+  facts:
+  - {fileID: 11400000, guid: 0f02c242e5d0c4fc6b96136556011294, type: 2}
+  - {fileID: 11400000, guid: 5005a2eec1d8740448c78a9d3546dbf7, type: 2}
+  - {fileID: 11400000, guid: 12cd9f0c69c8b4c518a62efe8b404cf6, type: 2}
+  - {fileID: 11400000, guid: 640842598e34d4f32b32f2761d9336c3, type: 2}
+  - {fileID: 11400000, guid: f374275662c574480abdbdae4b213e40, type: 2}
+  - {fileID: 11400000, guid: 462738bc3c7d14888838d74080e8401d, type: 2}
+  - {fileID: 11400000, guid: cb4647e4689d644859d01165f60365c2, type: 2}
+  - {fileID: 11400000, guid: 7b1c5575c798f4665895d89981bb7f30, type: 2}
+  items:
+  - {fileID: 11400000, guid: 9f488d9206e7e414d915b858742dc99d, type: 2}
+  - {fileID: 11400000, guid: 48ba4c31059da44a299f52f6fca3c377, type: 2}
+  - {fileID: 11400000, guid: a1e250a72707c4db5b7c85c620d372b0, type: 2}
+  - {fileID: 11400000, guid: 5cd6f3227f1294c1aa3ff43e12ca202a, type: 2}
+  clues:
+  - {fileID: 11400000, guid: 5a7c7da8cc7634e5b9e9b18b559c1be2, type: 2}
+  - {fileID: 11400000, guid: 952b25f047b76472c915439e023a6216, type: 2}
+  - {fileID: 11400000, guid: f7d27e979236f423d982ca65fe6d1888, type: 2}
+  - {fileID: 11400000, guid: 07ce709bb4823406ca6512493a31f744, type: 2}
+  - {fileID: 11400000, guid: 282c72adc8b3f4990810be0a1725ebca, type: 2}
+  - {fileID: 11400000, guid: fb627f52b755d41ce9cdf4bdb730e2e1, type: 2}
+  - {fileID: 11400000, guid: 28211024c104e456a912c8b57abf5006, type: 2}
+  - {fileID: 11400000, guid: b281a4113630946e0bdc7a2b3838e11f, type: 2}
+  rescueFact: {fileID: 11400000, guid: 7b1c5575c798f4665895d89981bb7f30, type: 2}
+  premise: 'A boat accident. You wake on a beach with nothing but what you''re wearing.
+
+
+    Inland, a radio mast stands against the sky. Find out what happened here, and get a signal out.'
+  liveResponseLines:
+  - ...Kestrel Relay, Kestrel Relay, this is Rescue Coordination. We read you. Say again, over.
+  - Copy, survivor at Kestrel Relay. We have your position from the station callsign.
+  - That station went silent two weeks ago. We had stopped listening on the old net. Good thing you found the new one.
+  - A patrol boat is diverting to you now. Make for the beach at first light. You're going home.
+  liveResponseSpeaker: LIVE - Rescue Coordination

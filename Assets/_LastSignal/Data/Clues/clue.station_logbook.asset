@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8498c704f564b497aa44af0a8490b2e5, type: 3}
+  m_Name: clue.station_logbook
+  m_EditorClassIdentifier: LastSignal.Runtime::LastSignal.ClueDefinition
+  id: clue.station_logbook
+  title: Station logbook
+  kind: 0
+  header: Last pages
+  body: 'Day 12 - Storm warning. Coast notice: the rescue net MOVES from 27.25 MHz to 27.65 MHz from tonight. The old net is left running as an automated beacon only.
+
+
+    Day 13 - Generator trips whenever the pump and the floodlights run together. Mira took the lead to the beach.
+
+
+    Day 14 - (blank)'

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8498c704f564b497aa44af0a8490b2e5, type: 3}
+  m_Name: clue.camp_recording
+  m_EditorClassIdentifier: LastSignal.Runtime::LastSignal.ClueDefinition
+  id: clue.camp_recording
+  title: 'Cassette: the last call'
+  kind: 1
+  header: 'Tape label: ''RELAY - night of the storm'''
+  body: '(Hiss.)
+
+
+    "...Mayday, mayday. This is Kestrel Relay Station. Three persons... the generator keeps tripping, I''m on battery now.
+
+
+    The rescue net has moved off two-seven-two-five. They''re on two-seven-six-"
+
+
+    (The tape cuts out. The rest is blank.)'

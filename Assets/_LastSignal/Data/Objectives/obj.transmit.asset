@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b67506d166be44bf4ab2fece7412a5a6, type: 3}
+  m_Name: obj.transmit
+  m_EditorClassIdentifier: LastSignal.Runtime::LastSignal.ObjectiveDefinition
+  id: obj.transmit
+  text: Tune the radio to the rescue net and call for help
+  showWhen:
+  - {fileID: 11400000, guid: 462738bc3c7d14888838d74080e8401d, type: 2}
+  - {fileID: 11400000, guid: 640842598e34d4f32b32f2761d9336c3, type: 2}
+  completeWhen: {fileID: 11400000, guid: 7b1c5575c798f4665895d89981bb7f30, type: 2}

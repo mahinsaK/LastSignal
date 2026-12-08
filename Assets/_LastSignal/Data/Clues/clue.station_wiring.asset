@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8498c704f564b497aa44af0a8490b2e5, type: 3}
+  m_Name: clue.station_wiring
+  m_EditorClassIdentifier: LastSignal.Runtime::LastSignal.ClueDefinition
+  id: clue.station_wiring
+  title: Wiring sketch
+  kind: 0
+  header: Pinned to the wall
+  body: 'Since the storm the transmitter AMPLIFIER is fed from the WORKSHOP line (D), not the radio room.
+
+
+    Radio room (B) alone = receive only.
+
+    To TRANSMIT you need the radio room AND the amplifier feed.
+
+
+    The generator can''t carry everything. Its limit is on its plate.'

@@ -45,3 +45,6 @@ crashlytics-buildid.txt
 .env
 *.pem
 *.key
+
+# Agent verification scratch (editor-run helper scripts are kept; outputs are not)
+/Screenshots/
