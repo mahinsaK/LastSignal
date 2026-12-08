@@ -121,6 +121,7 @@ namespace LastSignal
 
             var player = session.Player;
             var toPlayer = player.transform.position - transform.position;
+            toPlayer.y = 0f; // compare on the ground plane; the capsule's centre sits above the player's feet
             var noticed = Senses(player, toPlayer);
             if (noticed) lastKnownPosition = player.transform.position;
 
