@@ -1,0 +1,1 @@
+PASS coastal preview: missing scripts=0, supported renderer materials, ocean collider absent, depth/opaque textures enabled; walk distance=6.66m, minimum forward sample=0.198m, sprint speed=4.80m/s, grounded; 53 trunk mesh colliders and collision query passed.

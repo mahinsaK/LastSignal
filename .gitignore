@@ -48,3 +48,28 @@ crashlytics-buildid.txt
 
 # Agent verification scratch (editor-run helper scripts are kept; outputs are not)
 /Screenshots/
+
+# Third-party asset packs: binary content stays local only (size and licences; sources are in Docs/CREDITS.md).
+# Their .meta files (GUIDs, import settings such as Remy's root-motion fixes) and small text assets we edited
+# (materials, prefabs, the Remy animator controller) ARE committed, so re-importing the packs restores the project.
+/Assets/Free Island Collection/**/*.asset
+/Assets/Free Island Collection/**/*.unity
+/Assets/Free Island Collection/**/*.lighting
+/Assets/Yughues Free Palm Trees/**/*.unity
+/Assets/Yughues Free Palm Trees/**/*.lighting
+/Assets/YughuesFreeBushes2018/**/*.unity
+/Assets/YughuesFreeBushes2018/**/*.lighting
+/Assets/WaterWorks/Demo/
+/Assets/WaterWorks/Demo.meta
+/Assets/Free Island Collection/**/*.[pP][nN][gG]
+/Assets/Free Island Collection/**/*.[tT][iI][fF]
+/Assets/Free Island Collection/**/*.[jJ][pP][gG]
+/Assets/ThirdParty/**/*.[fF][bB][xX]
+/Assets/ThirdParty/**/*.[pP][nN][gG]
+/Assets/WaterWorks/**/*.[pP][nN][gG]
+/Assets/Yughues Free Palm Trees/**/*.[fF][bB][xX]
+/Assets/Yughues Free Palm Trees/**/*.[tT][gG][aA]
+/Assets/YughuesFreeBushes2018/**/*.[fF][bB][xX]
+/Assets/YughuesFreeBushes2018/**/*.[oO][bB][jJ]
+/Assets/YughuesFreeBushes2018/**/*.[tT][gG][aA]
+/ThirdPartySourceArchive/WaterWorksLegacy/

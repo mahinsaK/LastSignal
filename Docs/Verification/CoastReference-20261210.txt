@@ -1,0 +1,1 @@
+Private coastline sculpt: original=Assets/Free Island Collection/Environment/Terrain/Terrains/Terrain 5.asset unchanged; new=Assets/_LastSignal/Art/CoastalPreview/Scene5_CoastA_Terrain.asset; water coverage 16.1% -> 35.2%; changed height samples=1520974; mountain delta=0; valley 40.93->40.93; foliage relocated=0; chart updated.

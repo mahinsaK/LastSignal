@@ -1,0 +1,1 @@
+Option A applied: sea35->39.5m; sampled terrain water8.3%->16.0%; basin=40.93m remains dry; spawn=(2040.00, 40.98, 2000.00); relocated 251 foliage objects, submerged bases=0; minimap chart/start refreshed. Terrain shape unchanged. Only shoreline changes checked.

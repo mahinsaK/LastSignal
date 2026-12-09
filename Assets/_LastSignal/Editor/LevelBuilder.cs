@@ -59,6 +59,7 @@ namespace LastSignal.EditorTools
                 so.Ref("startCheckpoint", startCheckpoint);
                 so.Refs("patrolAgents", agent);
             });
+            IslandVisualUpgrade.ApplyToOpenScene();
         }
 
         // ------------------------------------------------------------ materials

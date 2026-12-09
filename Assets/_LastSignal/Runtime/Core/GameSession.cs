@@ -60,6 +60,8 @@ namespace LastSignal
 
         void Awake()
         {
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = 60;
             var problems = ValidateReferences();
             if (problems.Count > 0)
             {

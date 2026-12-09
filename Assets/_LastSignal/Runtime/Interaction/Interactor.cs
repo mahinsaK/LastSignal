@@ -15,6 +15,8 @@ namespace LastSignal
         GameSession session;
         Collider focusedCollider;
         int promptVersion = -1;
+        readonly RaycastHit[] viewHits = new RaycastHit[32];
+        ThirdPersonCamera follow;
 
         public IInteractable Current { get; private set; }
         public InteractionPrompt CurrentPrompt { get; private set; }
@@ -24,6 +26,7 @@ namespace LastSignal
         public void Bind(GameSession owner)
         {
             session = owner;
+            follow = owner.Player.GetComponentInChildren<ThirdPersonCamera>();
             if (viewOrigin == null) Debug.LogError("[LastSignal] Interactor.viewOrigin is not assigned (use the player camera).", this);
         }
 
@@ -37,8 +40,36 @@ namespace LastSignal
             }
 
             Collider hitCollider = null;
-            if (Physics.Raycast(viewOrigin.position, viewOrigin.forward, out var hit, range, mask, QueryTriggerInteraction.Ignore))
-                hitCollider = hit.collider;
+            if (follow == null)
+            {
+                if (Physics.Raycast(viewOrigin.position, viewOrigin.forward, out var hit, range, mask, QueryTriggerInteraction.Ignore))
+                    hitCollider = hit.collider;
+            }
+            else
+            {
+                var cameraTransform = follow.View.transform;
+                var count = Physics.RaycastNonAlloc(cameraTransform.position, cameraTransform.forward, viewHits,
+                    range + Vector3.Distance(cameraTransform.position, transform.position) + 1f, mask, QueryTriggerInteraction.Ignore);
+                var nearest = float.PositiveInfinity;
+                for (int i = 0; i < count; i++)
+                {
+                    var candidate = viewHits[i];
+                    if (candidate.transform.IsChildOf(transform) || candidate.distance >= nearest) continue;
+                    nearest = candidate.distance;
+                    hitCollider = candidate.collider;
+                }
+                if (hitCollider != null)
+                {
+                    // Camera distance must never grant long-distance interaction or reach through a wall.
+                    var reachOrigin = transform.position + Vector3.up * 1.1f;
+                    var closest = hitCollider.ClosestPoint(reachOrigin);
+                    var delta = closest - reachOrigin;
+                    if (delta.magnitude > range) hitCollider = null;
+                    else if (delta.sqrMagnitude > 0.01f && Physics.Raycast(reachOrigin, delta.normalized, out var block, delta.magnitude, mask, QueryTriggerInteraction.Ignore)
+                        && block.collider != hitCollider && !block.transform.IsChildOf(transform)
+                        && block.collider.GetComponentInParent<IInteractable>() != hitCollider.GetComponentInParent<IInteractable>()) hitCollider = null;
+                }
+            }
 
             if (hitCollider != focusedCollider)
             {

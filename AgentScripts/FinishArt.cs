@@ -1,0 +1,1 @@
+public static class FinishArt { public static string Main() => LastSignal.EditorTools.IslandVisualUpgrade.FinishArt(); }

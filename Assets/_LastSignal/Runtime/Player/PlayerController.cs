@@ -3,7 +3,7 @@ using UnityEngine;
 namespace LastSignal
 {
     /// <summary>
-    /// First-person movement: walk/sprint, mouse or stick look, jump, gravity and grounding via CharacterController.
+    /// Camera-relative third-person movement with CharacterController grounding, sprint and jump.
     /// Reads input only through <see cref="InputRouter"/>, which is silent outside gameplay context.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
@@ -22,53 +22,91 @@ namespace LastSignal
         [SerializeField] float coyoteTime = 0.12f;
 
         GameSession session;
+        InputRouter previewInput;
         CharacterController controller;
         Vector3 planarVelocity;
         Vector3 impulse;
         float verticalVelocity;
-        float pitch;
+        float pitch = 12f;
+        float cameraYaw;
+        bool thirdPerson;
         float lastGroundedTime = float.NegativeInfinity;
 
         public bool IsSprinting { get; private set; }
         public bool IsGrounded { get; private set; }
+        public bool JustJumped { get; private set; }
         public Transform CameraPivot => cameraPivot;
         public float HorizontalSpeed => planarVelocity.magnitude;
+        public bool MotionActive => session != null ? session.Mode == GameMode.Playing : previewInput != null && previewInput.Current == InputRouter.Context.Gameplay;
+        InputRouter ActiveInput => session != null ? session.Input : previewInput;
 
         void Awake() => controller = GetComponent<CharacterController>();
 
         public void Bind(GameSession owner)
         {
             session = owner;
+            thirdPerson = GetComponentInChildren<ThirdPersonCamera>() != null;
+            cameraYaw = transform.eulerAngles.y;
             if (cameraPivot == null) Debug.LogError("[LastSignal] PlayerController.cameraPivot is not assigned.", this);
+        }
+
+        /// <summary>Use the same movement motor in isolated asset previews without mission/survival systems.</summary>
+        public void BindPreview(InputRouter input)
+        {
+            session = null;
+            previewInput = input;
+            thirdPerson = GetComponentInChildren<ThirdPersonCamera>() != null;
+            cameraYaw = transform.eulerAngles.y;
         }
 
         void Update()
         {
-            if (session == null || session.Mode != GameMode.Playing) return;
+            if (!MotionActive) return;
             Look();
             Move(Time.deltaTime);
         }
 
         void Look()
         {
-            var look = session.Input.Look;
-            if (look == Vector2.zero) return;
+            var look = ActiveInput.Look;
+            if (look == Vector2.zero)
+            {
+                if (thirdPerson) cameraPivot.rotation = Quaternion.Euler(pitch, cameraYaw, 0f);
+                return;
+            }
             Vector2 delta;
-            if (session.Input.LookIsPointer) delta = look * LastSignalSettings.LookSensitivity;
+            if (ActiveInput.LookIsPointer) delta = look * LastSignalSettings.LookSensitivity;
             else delta = look * (gamepadLookSpeed * Time.deltaTime);
             if (LastSignalSettings.InvertY) delta.y = -delta.y;
-            transform.Rotate(0f, delta.x, 0f, Space.Self);
-            pitch = Mathf.Clamp(pitch - delta.y, -pitchLimit, pitchLimit);
-            cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+            if (thirdPerson)
+            {
+                cameraYaw += delta.x;
+                pitch = Mathf.Clamp(pitch - delta.y, -30f, 58f);
+                cameraPivot.rotation = Quaternion.Euler(pitch, cameraYaw, 0f);
+            }
+            else
+            {
+                transform.Rotate(0f, delta.x, 0f, Space.Self);
+                pitch = Mathf.Clamp(pitch - delta.y, -pitchLimit, pitchLimit);
+                cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+            }
         }
 
         void Move(float dt)
         {
-            var input = Vector2.ClampMagnitude(session.Input.Move, 1f);
+            JustJumped = false;
+            var input = Vector2.ClampMagnitude(ActiveInput.Move, 1f);
             var moving = input.sqrMagnitude > 0.01f;
-            IsSprinting = session.State.Survival.TickStamina(dt, session.Input.SprintHeld && input.y > 0.1f, moving);
+            IsSprinting = session != null
+                ? session.State.Survival.TickStamina(dt, ActiveInput.SprintHeld && input.y > 0.1f, moving)
+                : ActiveInput.SprintHeld && moving;
 
-            var target = (transform.right * input.x + transform.forward * input.y) * (IsSprinting ? sprintSpeed : walkSpeed);
+            var heading = thirdPerson ? Quaternion.Euler(0f, cameraYaw, 0f) : transform.rotation;
+            var direction = heading * new Vector3(input.x, 0f, input.y);
+            var target = direction * (IsSprinting ? sprintSpeed : walkSpeed);
+            if (thirdPerson && moving)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(direction), 650f * dt);
+            if (thirdPerson) cameraPivot.rotation = Quaternion.Euler(pitch, cameraYaw, 0f);
             planarVelocity = Vector3.MoveTowards(planarVelocity, target, acceleration * dt);
 
             IsGrounded = controller.isGrounded;
@@ -77,11 +115,12 @@ namespace LastSignal
                 lastGroundedTime = Time.time;
                 if (verticalVelocity < 0f) verticalVelocity = groundedStickForce;
             }
-            if (session.Input.JumpPressed && Time.time - lastGroundedTime <= coyoteTime)
+            if (ActiveInput.JumpPressed && Time.time - lastGroundedTime <= coyoteTime)
             {
                 verticalVelocity = Mathf.Sqrt(2f * jumpHeight * -gravity);
+                JustJumped = true;
                 lastGroundedTime = float.NegativeInfinity;
-                session.State.Survival.SpendJumpStamina();
+                if (session != null) session.State.Survival.SpendJumpStamina();
             }
             verticalVelocity += gravity * dt;
 
@@ -103,8 +142,11 @@ namespace LastSignal
             controller.enabled = true;
             planarVelocity = impulse = Vector3.zero;
             verticalVelocity = 0f;
-            pitch = 0f;
-            if (cameraPivot != null) cameraPivot.localRotation = Quaternion.identity;
+            pitch = thirdPerson ? 12f : 0f;
+            cameraYaw = yaw.eulerAngles.y;
+            if (cameraPivot != null) cameraPivot.rotation = Quaternion.Euler(pitch, cameraYaw, 0f);
+            var follow = GetComponentInChildren<ThirdPersonCamera>();
+            if (follow != null) follow.Snap();
         }
     }
 }

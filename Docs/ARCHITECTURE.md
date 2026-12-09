@@ -67,3 +67,14 @@ Progression is driven by **facts**: stable string IDs such as `bridge.restored` 
 - **New puzzle:** keep the rules in a plain C# model, as `PowerGridModel` and `TuningModel` do, so EditMode tests can cover it. The MonoBehaviour should only present the model and set a fact.
 - **Audio:** sounds are generated placeholders (`ProceduralAudio`). Replace them by assigning clips on `FeedbackPresenter` and `TuningView`. Captions are already in place.
 - **Level layout:** `Editor/LevelBuilder.cs` generates the whole island. Hand-editing the scene is fine, but **Rebuild Island Scene** would replace those edits (it backs them up first).
+
+
+## Third-person update (9 December 2026)
+
+`PlayerController` now uses the orbit yaw for camera-relative movement and turns the player toward travel. `ThirdPersonCamera` positions the existing camera from an orbit pivot, filters the player's own collider from obstruction checks, pulls in immediately, and eases back out. `SurvivorVisual` animates the original stylized character's joints from actual movement speed; it is independently replaceable by a rigged model.
+
+The third-person `Interactor` casts from the real camera, ignores the player, respects the nearest world obstruction, then checks player reach and line of sight. Camera distance cannot extend the pickup range.
+
+`IslandVisualUpgrade` is an explicitly invoked Editor art pass. It backs up the scene, keeps gameplay positions and references, creates serialized original meshes/materials and a survivor prefab, and combines decorative vegetation by material. Editable source vegetation is retained disabled. Its application marker prevents accidental duplicate placement. To edit vegetation, modify the source groups and deliberately regenerate combined meshes; re-enabling sources without disabling the combined meshes would render duplicates. Never use the full foundation rebuild to preserve hand edits; that operation still regenerates the scene after backup.
+
+Gameplay has a 60 FPS target and VSync disabled. This is a current fixed default, not yet a user-configurable graphics setting or a measured performance guarantee.

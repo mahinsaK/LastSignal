@@ -1,5 +1,7 @@
 # Test and build evidence
 
+**Historical foundation results below.** For the subsequent third-person/island changes and new verification, read [THIRD_PERSON_UPGRADE.md](THIRD_PERSON_UPGRADE.md). The original build described below remains the fallback app.
+
 All results below are from one machine: MacBook Air, Apple M5, 16 GB, macOS, Unity 6000.6.10f1. **Nothing has been tested on Windows.**
 
 ## Automated tests
@@ -74,3 +76,23 @@ The packaged build has **not been profiled yet**, and no frame rate is claimed. 
 - The packaged build hasn't been profiled.
 - The placeholder patrol agent is a capsule. The route doesn't depend on it.
 - Where to submit (Google Drive or public GitHub) is still unresolved. Nothing has been published.
+
+
+## Coastal asset preview — 10 December 2026
+
+Scene: `Assets/_LastSignal/Scenes/Previews/Scene5_CoastalPreview.unity`. This is a separate asset-review scene, copied from `Scene5_RemyMovement`; it is not the mission route or a new packaged build. The shared Scene 5 terrain data is unchanged. Preview spawn is (2040, 36.44, 2180), facing 285 degrees; ocean level is 35m, below the original central-basin spawn (~41m).
+
+- Imported WaterWorks ocean surface and Yughues foliage render in the current Unity 6000.6 / URP 17 / Metal Editor. Surface Shader Graph reports supported=True and zero shader errors. The incompatible legacy underwater assets are archived outside Assets, not enabled.
+- Placed 45 palms and 206 bushes in a limited coastal area, leaving a walking corridor. Accurate trunk mesh colliders replace initial approximate capsule colliders. Water has no collider.
+- `AgentScripts/TestRemyThreeJumps.cs` passed idle, walking and running jump selection, variant retention after input release, and grounded return on the coastal terrain.
+- `AgentScripts/VerifyCoastalPreview.cs` passed: 6.66m continuous walk, smallest forward sample 0.198m, sprint speed 4.80m/s, grounded at completion; 53 trunk mesh colliders and a trunk raycast passed. No missing scripts or unsupported renderer material shaders; camera depth/opaque textures enabled; no ocean collider. Result: `Docs/Verification/CoastalPreview-20261210.txt`.
+- Diagnostic attempts before the final check exposed test-harness problems: unsupported ClosestPoint on a non-convex mesh collider, then interrupted/disabled preview input initialization. These were not recorded as passes. The final check reloads the saved scene and explicitly binds gameplay input, restoring temporary settings afterward.
+
+This checks the local Editor preview. It does not establish packaged performance, whole-island vegetation coverage, underwater rendering, swimming, or completion of the new map's mission/story integration.
+
+
+## Approved coast option A — 10 December 2026
+
+User selected A (higher coast, dry central valley) from an AI-generated concept comparison. Applied to `Scene5_CoastalPreview.unity`: sea raised from 35m to 39.5m. A uniform sample across the terrain changed submerged area from 8.3% to 16.0%; this percentage is the terrain rectangle, not the entire ocean plane. The original basin sample remains dry at 40.93m. This is a terrain-constrained implementation of the concept, not a pixel-exact reproduction of the generated illustration. Terrain geometry remains unchanged.
+
+Relocated all 251 foliage instances onto dry terrain; zero bases below sea level. Preview spawn changed to (2040, 40.98, 2000), facing 285 degrees. Updated minimap chart and beach-start marker. Preserved prior scene as `ThirdPartySourceArchive/SceneBackups/Scene5_CoastalPreview-before-optionA.unity`. Checks limited to new shoreline, dry placement and visual review; previous movement/jump/collision checks were not rerun. Result: `Docs/Verification/HigherCoastA-20261210.txt`.

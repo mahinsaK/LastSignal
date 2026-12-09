@@ -1,6 +1,6 @@
 # Last Signal
 
-A first-person survival adventure for GAMORA Round 1. You wake on a tropical island after a boat accident. You find out what happened at an abandoned camp, restore a collapsed bridge, then repair, power and tune a hilltop radio station to call for rescue.
+A third-person survival adventure for GAMORA Round 1. You wake on a tropical island after a boat accident. You find out what happened at an abandoned camp, restore a collapsed bridge, then repair, power and tune a hilltop radio station to call for rescue.
 
 - Engine: Unity **6000.6.10f1**, URP 17.6, Input System 1.20.1, uGUI 2.6. Do not upgrade the Editor.
 - Scene: `Assets/_LastSignal/Scenes/Island.unity`. It is the only scene in the build list.
@@ -34,7 +34,8 @@ unity command test run --mode playmode --filter LastSignal --async-tests true
 
 | Action | Keyboard / mouse | Gamepad |
 |---|---|---|
-| Move / look | WASD / mouse | Left / right stick |
+| Move / orbit camera | WASD / mouse | Left / right stick |
+| Camera distance | Mouse wheel | — |
 | Sprint (uses stamina) | Left Shift | Left stick press |
 | Jump | Space | South button |
 | Interact | E | North button |
@@ -52,3 +53,14 @@ Look sensitivity, master volume, invert Y and the optional patrol agent are cont
 - [Docs/CREDITS.md](Docs/CREDITS.md): asset sources, changes made, and AI-assistance disclosure
 - [Docs/EVIDENCE.md](Docs/EVIDENCE.md): tests, build, performance observations, known limitations
 - [Docs/TASKS.md](Docs/TASKS.md): the single prioritized task list
+
+## Third-person island update
+
+See [Docs/THIRD_PERSON_UPGRADE.md](Docs/THIRD_PERSON_UPGRADE.md) for the survivor model, camera, island art, verification evidence, and authoring workflow. The original macOS app remains the earlier first-person build; the separate upgraded preview is `Builds/macOS/LastSignal-ThirdPerson.app`.
+
+
+### Current free-asset environment preview
+
+Open `Assets/_LastSignal/Scenes/Previews/Scene5_CoastalPreview.unity` and press Play. This separate scene combines Free Island Collection Scene 5, Mixamo Remy, Yughues palms/bushes, and the WaterWorks ocean surface. WASD moves, mouse orbits, Shift runs, Space jumps, R returns to spawn, and Esc releases the cursor. Click the Game view to resume after Esc.
+
+Only a small coastal area is arranged for asset review. Underwater effects/swimming and the new map's mission integration are unfinished. The original imported Scene 5 and `Scene5_RemyMovement.unity` are preserved.

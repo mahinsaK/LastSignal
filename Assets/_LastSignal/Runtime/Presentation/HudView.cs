@@ -22,6 +22,7 @@ namespace LastSignal
         [SerializeField] Image staminaFill;
         [SerializeField] Image crosshair;
         [SerializeField] Image damageFlash;
+        [SerializeField] Image toastBackground;
         [SerializeField] Color availableColor = new Color(1f, 1f, 1f);
         [SerializeField] Color blockedColor = new Color(1f, 0.72f, 0.45f);
 
@@ -59,6 +60,7 @@ namespace LastSignal
             var now = Time.unscaledTime;
             if (toastText != null && toastText.text.Length > 0 && now > toastUntil) toastText.text = string.Empty;
             if (captionText != null && captionText.text.Length > 0 && now > captionUntil) captionText.text = string.Empty;
+            if (toastBackground != null) toastBackground.enabled = toastText != null && toastText.text.Length > 0;
             if (damageFlash != null)
             {
                 var since = Time.time - session.State.Survival.LastDamageTime;

@@ -32,5 +32,31 @@ All model imports have Read/Write disabled and no cameras, lights or animation i
   - these documents
 - **How:** Claude drove the Unity Editor through the Unity CLI/Pipeline bridge to recompile, run the setup tool, run tests, capture screenshots and build. The user set the brief, the constraints and the creative direction, and playtested in the Editor.
 - **Not AI-generated:** the four official assets above.
-- **No AI image, model or audio generation was used.**
+- At the original foundation stage, no separate image/model/audio generation service was used. See the subsequent Codex contribution below for original procedural model and environment geometry.
 - Note this in the submission document under AI assistance and team contributions.
+
+
+## Codex contribution: third-person island pass, 9 December 2026
+
+Codex (OpenAI) implemented camera-relative movement, the collision-aware follow camera, third-person interaction reach, the original survivor prefab and procedural joint animation, original procedural palm/fern/rock/trail meshes, a coastal water shader, lighting and HUD adjustments, vegetation consolidation, three integration tests, and this update documentation. No external character/controller template or newly downloaded asset was used. The survivor and new environment geometry are AI-assisted, code-authored art and should be disclosed as such. The existing four organizer assets remain from their original creators.
+
+
+## Selected free assets — Scene 5 / Remy movement preview
+
+- Free Island Collection, Bicameral Studios: https://assetstore.unity.com/packages/3d/environments/landscapes/free-island-collection-104753 . Scene 5 selected by the user. Imported source scenes upgraded for Unity 6 URP; realtime baking disabled; terrain uses a URP Terrain/Lit material. Movement preview copies Scene 5 and shares its terrain data without modifying terrain shape.
+- Remy character and 15 animation downloads, Adobe Mixamo: https://www.mixamo.com/ . Downloaded by the user, imported as humanoid with extracted textures. Character preview scaled to 1.75m. Breathing Idle, Walking and Running form the locomotion blend tree. Character movement/camera/preview integration is AI-assisted project code. Mixamo terms apply; these assets are not declared CC0.
+
+
+## Coastal asset preview — 10 December 2026
+
+`Assets/_LastSignal/Scenes/Previews/Scene5_CoastalPreview.unity` combines the user-selected Scene 5 terrain and Mixamo Remy with these user-downloaded free Asset Store packs:
+
+- **Yughues Free Palm Trees**, Nobiax / Yughues: 45 placed prefab instances, using the imported two-sided models. Materials converted to URP/Lit, textures preserved, alpha clipping and two-sided foliage enabled. Imported trunk meshes provide 53 colliders across the single/multiple-trunk variants.
+- **Yughues Free Bushes**, Nobiax / Yughues: `YughuesFreeBushes2018`, 206 placed prefab instances. Materials converted to URP/Lit with alpha clipping.
+- **WaterWorks**, GapperGames Studios: ocean surface prefab and `SSR_Water` Shader Graph. A project material copy adjusts surface colors; preview water is at Y=35m and has no walking collider. Depth and opaque camera textures are enabled.
+
+These are existing creator assets acquired free by the user, not original AI-generated models and not declared CC0. The original Asset Store package downloads remain unchanged.
+
+WaterWorks' legacy underwater renderer uses URP APIs unavailable in this project, and its old volumetric shader failed compilation on Metal/URP 17. The incompatible renderer, underwater shader/HLSL/material and its settings component are preserved outside `Assets` in `ThirdPartySourceArchive/WaterWorksLegacy`. The preview uses the supported above-water surface only; no underwater effect or swimming implementation is claimed.
+
+Codex integrated and placed the assets, converted foliage materials, added trunk collisions, configured the separate preview, and performed the checks recorded in EVIDENCE. Scene 5 terrain shape and the prior movement preview remain unchanged.
