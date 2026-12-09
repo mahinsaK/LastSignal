@@ -3325,8 +3325,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: LastSignal.Runtime::LastSignal.RemyLocomotion
   player: {fileID: 1552307306}
-  walkSpeed: 1.65
-  runSpeed: 4.8
+  walkSpeed: 2.2
+  runSpeed: 6
+  swimVisualLift: 0.75
+  swimLiftSpeed: 2.5
 --- !u!1001 &348845532
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13415,6 +13417,9 @@ MonoBehaviour:
   distance: 4
   shoulder: 0.45
   collisionRadius: 0.18
+  minDistance: 2.4
+  maxDistance: 5.5
+  waterClearance: 0.25
 --- !u!1001 &1364164007
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14029,6 +14034,7 @@ MonoBehaviour:
   chart: {fileID: 2800000, guid: 386f3daec0bce4b00b18767c525e338e, type: 3}
   startPosition: {x: 2040, y: 40.977272, z: 2000}
   localSpan: 450
+  startLabel: BEACH START
 --- !u!4 &1426919141
 Transform:
   m_ObjectHideFlags: 0
@@ -14602,6 +14608,7 @@ GameObject:
   - component: {fileID: 1478157873}
   - component: {fileID: 1478157872}
   - component: {fileID: 1478157877}
+  - component: {fileID: 1478157878}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -14735,6 +14742,21 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &1478157878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1478157868}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27ace58d191c4451296cc6a35cf8fc42, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastSignal.Runtime::LastSignal.UnderwaterView
+  fogColor: {r: 0.05, g: 0.24, b: 0.28, a: 1}
+  fogDensity: 0.09
+  tint: {r: 0.02, g: 0.2, b: 0.25, a: 0.45}
 --- !u!1001 &1478598919
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15695,8 +15717,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: LastSignal.Runtime::LastSignal.PlayerController
   cameraPivot: {fileID: 1360201081}
-  walkSpeed: 1.65
-  sprintSpeed: 4.8
+  walkSpeed: 2.2
+  sprintSpeed: 6
   acceleration: 14
   jumpHeight: 1.1
   gravity: -22
@@ -15704,6 +15726,20 @@ MonoBehaviour:
   gamepadLookSpeed: 160
   pitchLimit: 85
   coyoteTime: 0.12
+  wheelZoomStep: 0.003
+  gamepadZoomSpeed: 3
+  swim:
+    enterSwimDepth: 1.35
+    exitSwimDepth: 1.15
+    floatDepth: 1.4
+    wadeSlowStartDepth: 0.35
+    wadeMinSpeedFactor: 0.55
+    swimSpeed: 1.6
+    fastSwimSpeed: 2.7
+    warnDistance: 55
+    limitDistance: 75
+    pushBackSpeed: 2.4
+    shoreSearchInterval: 0.25
 --- !u!4 &1552307307
 Transform:
   m_ObjectHideFlags: 0
@@ -20836,13 +20872,34 @@ PrefabInstance:
     - {fileID: 6013632388104371087, guid: 6e0965b76baec374d9a8e0c82f9033cb, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6013632388104371084, guid: 6e0965b76baec374d9a8e0c82f9033cb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2125528588}
   m_SourcePrefab: {fileID: 100100000, guid: 6e0965b76baec374d9a8e0c82f9033cb, type: 3}
 --- !u!4 &2125528586 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6013632388104371080, guid: 6e0965b76baec374d9a8e0c82f9033cb, type: 3}
   m_PrefabInstance: {fileID: 2125528585}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2125528587 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6013632388104371084, guid: 6e0965b76baec374d9a8e0c82f9033cb, type: 3}
+  m_PrefabInstance: {fileID: 2125528585}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2125528588
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2125528587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2238d521d2bb454693c021810ccea89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastSignal.Runtime::LastSignal.WaterBody
+  size: {x: 0, y: 0}
 --- !u!1001 &2129541447
 PrefabInstance:
   m_ObjectHideFlags: 0

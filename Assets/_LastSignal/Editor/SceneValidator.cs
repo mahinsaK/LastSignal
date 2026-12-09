@@ -8,7 +8,11 @@ namespace LastSignal.EditorTools
     /// <summary>Static checks for the open scene. Each message says what is wrong and where to fix it.</summary>
     public static class SceneValidator
     {
-        public static List<string> ValidateOpenScene()
+        /// <param name="requireMission">
+        /// False for a systems-only scene such as Island_v2 before the mission is placed: a missing radio station is then
+        /// not reported. Every reference that does exist is still checked.
+        /// </param>
+        public static List<string> ValidateOpenScene(bool requireMission = true)
         {
             var problems = new List<string>();
             var scene = SceneManager.GetActiveScene();
@@ -64,8 +68,14 @@ namespace LastSignal.EditorTools
                 if (so.FindProperty("circuits").arraySize != so.FindProperty("switches").arraySize)
                     problems.Add($"PowerPanel '{Path(panel.transform)}' has a different number of circuits and switches.");
             }
-            if (Object.FindObjectsByType<RadioStation>(FindObjectsInactive.Include).Length == 0) problems.Add("No RadioStation in the scene: the run cannot be won.");
+            if (requireMission && Object.FindObjectsByType<RadioStation>(FindObjectsInactive.Include).Length == 0) problems.Add("No RadioStation in the scene: the run cannot be won.");
             if (Camera.main == null) problems.Add("No camera tagged MainCamera.");
+            if (Object.FindObjectsByType<WaterBody>(FindObjectsInactive.Include).Length > 0 && Object.FindObjectsByType<UnderwaterView>(FindObjectsInactive.Include).Length == 0)
+                problems.Add("The scene has water but the camera has no UnderwaterView.");
+            var ui = Object.FindAnyObjectByType<GameUI>(FindObjectsInactive.Include);
+            var map = Object.FindAnyObjectByType<IslandMapView>(FindObjectsInactive.Include);
+            if (ui != null && map != null && new SerializedObject(ui).FindProperty("map").objectReferenceValue == null)
+                problems.Add("The scene has an IslandMapView but GameUI.map is not assigned, so [M] cannot open it.");
             return problems;
         }
 

@@ -34,9 +34,9 @@ namespace LastSignal
         [SerializeField] GameUI ui;
         [SerializeField] FeedbackPresenter feedback;
         [SerializeField] Checkpoint startCheckpoint;
-        [Tooltip("Optional behaviour demo agents. Disabled together from the pause menu.")]
-        [SerializeField] PatrolAgent[] patrolAgents = new PatrolAgent[0];
         [SerializeField] float collapseRecoverySeconds = 2.5f;
+        [Tooltip("Safety net: a player below this height (fell through the world) returns to the last checkpoint.")]
+        [SerializeField] float respawnBelowY = -60f;
 
         static bool s_StartPlayingOnLoad;
 
@@ -49,7 +49,6 @@ namespace LastSignal
         public GameUI UI => ui;
         public FeedbackPresenter Feedback => feedback;
         public Checkpoint CurrentCheckpoint { get; private set; }
-        public IReadOnlyList<PatrolAgent> PatrolAgents => patrolAgents;
         public float RunTime { get; private set; }
         public bool IsValid { get; private set; }
 
@@ -82,12 +81,11 @@ namespace LastSignal
             if (!IsValid) return;
             // Explicit bind order: systems that observe state come after the state exists.
             player.Bind(this);
+            player.WaterStateChanged += OnWaterStateChanged;
+            player.SwimWarning += OnSwimWarning;
             interactor.Bind(this);
             feedback.Bind(this);
             ui.Bind(this);
-            foreach (var agent in patrolAgents) if (agent != null) agent.Bind(this);
-            ApplyWildlifeSetting();
-            LastSignalSettings.Changed += ApplyWildlifeSetting;
             CurrentCheckpoint = startCheckpoint;
 
             if (s_StartPlayingOnLoad)
@@ -103,8 +101,12 @@ namespace LastSignal
 
         void OnDestroy()
         {
-            LastSignalSettings.Changed -= ApplyWildlifeSetting;
             if (State != null) State.Progression.FactSet -= OnFactSet;
+            if (player != null)
+            {
+                player.WaterStateChanged -= OnWaterStateChanged;
+                player.SwimWarning -= OnSwimWarning;
+            }
         }
 
         public List<string> ValidateReferences()
@@ -129,14 +131,21 @@ namespace LastSignal
                     RunTime += Time.deltaTime;
                     if (input.BackPressed) { Pause(); return; }
                     if (input.JournalPressed) { ui.OpenJournal(); return; }
+                    if (input.MapPressed && ui.HasMap) { ui.OpenMap(); return; }
                     if (input.MedkitPressed) TryUseMedkit();
-                    if (State.Survival.IsCollapsed) BeginCollapse("You collapsed.");
+                    if (State.Survival.IsCollapsed)
+                        BeginCollapse(player.IsSwimming ? "You were too exhausted to keep swimming." : "You collapsed.");
+                    else if (player.transform.position.y < respawnBelowY)
+                    {
+                        feedback.Info("You lost your footing. Back to the last safe spot.");
+                        RespawnAtCheckpoint();
+                    }
                     break;
                 case GameMode.Paused:
                     if (input.BackPressed) Resume();
                     break;
                 case GameMode.Modal:
-                    if (input.BackPressed) ui.CloseModal();
+                    if (input.BackPressed || (input.MapPressed && ui.IsMapOpen)) ui.CloseModal();
                     break;
             }
         }
@@ -150,7 +159,7 @@ namespace LastSignal
             input.SetContext(worldActive ? InputRouter.Context.Gameplay : InputRouter.Context.UI);
             Cursor.lockState = worldActive ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !worldActive;
-            // The ending keeps time running for its captions; every other non-play mode freezes hazards and the agent.
+            // The ending keeps time running for its captions; every other non-play mode freezes hazards.
             Time.timeScale = mode == GameMode.Playing || mode == GameMode.Ending ? 1f : 0f;
             AudioListener.pause = mode == GameMode.Paused;
             ModeChanged?.Invoke(mode);
@@ -160,7 +169,9 @@ namespace LastSignal
         {
             if (!IsValid) return;
             SetMode(GameMode.Playing);
-            feedback.Info("Find a way off the island. [WASD] move, [E] interact, [J] journal, [Esc] pause.");
+            feedback.Info(ui.HasMap
+                ? "Find a way off the island. [WASD] move, [E] interact, [J] journal, [M] map, [Esc] pause."
+                : "Find a way off the island. [WASD] move, [E] interact, [J] journal, [Esc] pause.");
         }
 
         public void Pause()
@@ -251,13 +262,12 @@ namespace LastSignal
 
         /// <summary>
         /// Recovery semantics: the survivor returns to the last checkpoint. Inventory, facts and clues are kept,
-        /// because failure must never remove essential progress. Agents return home.
+        /// because failure must never remove essential progress.
         /// </summary>
         public void RespawnAtCheckpoint()
         {
             var checkpoint = CurrentCheckpoint != null ? CurrentCheckpoint : startCheckpoint;
             player.Teleport(checkpoint.SpawnPosition, checkpoint.SpawnRotation);
-            foreach (var agent in patrolAgents) if (agent != null) agent.ResetToHome();
         }
 
         public void HandleFall(float damage)
@@ -292,6 +302,22 @@ namespace LastSignal
             feedback.Info("You come to at the last safe spot. Your belongings are still with you.");
         }
 
+        // ---------------------------------------------------------------- water
+
+        bool swimHintShown;
+
+        void OnWaterStateChanged(WaterState state)
+        {
+            if (state != WaterState.Swimming || swimHintShown || Mode != GameMode.Playing) return;
+            swimHintShown = true;
+            feedback.Info("Swimming drains stamina. With none left you lose health, so head for shallow water. [Shift] swim faster.");
+        }
+
+        void OnSwimWarning()
+        {
+            if (Mode == GameMode.Playing) feedback.Blocked("Too far from shore. The current pulls you back toward land.");
+        }
+
         // ---------------------------------------------------------------- ending
 
         void OnFactSet(string factId)
@@ -306,14 +332,6 @@ namespace LastSignal
             yield return ui.PlayLiveResponse(config.LiveResponseSpeaker, config.LiveResponseLines);
             SetMode(GameMode.Won);
             ui.ShowWin(RunTime);
-        }
-
-        // ---------------------------------------------------------------- options
-
-        void ApplyWildlifeSetting()
-        {
-            var enabledSetting = LastSignalSettings.WildlifeEnabled;
-            foreach (var agent in patrolAgents) if (agent != null) agent.SetActiveByOption(enabledSetting);
         }
     }
 }

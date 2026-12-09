@@ -18,6 +18,13 @@ namespace LastSignal
         public float minStaminaToSprint = 25f;
         public float jumpStaminaCost = 8f;
         [Range(0.1f, 1f)] public float respawnHealthFraction = 0.6f;
+        [Header("Swimming")]
+        [Tooltip("Stamina per second while swimming at normal speed or treading water. Stamina does not refill in deep water.")]
+        public float swimDrainPerSecond = 3f;
+        [Tooltip("Stamina per second while swimming fast (sprint held).")]
+        public float fastSwimDrainPerSecond = 12f;
+        [Tooltip("Health per second lost while swimming with no stamina left.")]
+        public float exhaustedSwimDamagePerSecond = 4f;
     }
 
     /// <summary>

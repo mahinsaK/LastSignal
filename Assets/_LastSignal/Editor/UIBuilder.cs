@@ -15,9 +15,10 @@ namespace LastSignal.EditorTools
 
         public const string ControlsText =
             "WASD / left stick  -  move\n" +
-            "Mouse / right stick  -  look\n" +
-            "Shift (hold)  -  sprint (uses stamina)\n" +
+            "Mouse / right stick  -  look      Wheel / shoulders  -  camera distance\n" +
+            "Shift (hold)  -  sprint, or swim faster in deep water (uses stamina)\n" +
             "Space  -  jump\n" +
+            "M / D-pad down  -  island map\n" +
             "E  -  interact (the prompt says what, or what is missing)\n" +
             "J or Tab  -  journal: objectives, items, clues to reread\n" +
             "H  -  use a first-aid kit\n" +
@@ -77,9 +78,8 @@ namespace LastSignal.EditorTools
             var sensitivity = SliderRow(pause, "Look sensitivity", -440);
             var volume = SliderRow(pause, "Master volume", -510);
             var invert = ToggleRow(pause, "Invert look Y", -580);
-            var wildlife = ToggleRow(pause, "Placeholder patrol agent (behaviour demo)", -640);
             Txt(pause, "Note", "Restart clears all progress in this run. There is no save file.", 20, TextAnchor.UpperCenter,
-                new Vector2(0, -720), new Vector2(700, 60), FontStyle.Italic, new Color(0.8f, 0.8f, 0.8f), center: true);
+                new Vector2(0, -660), new Vector2(700, 60), FontStyle.Italic, new Color(0.8f, 0.8f, 0.8f), center: true);
 
             // Help
             var help = Window(canvasGo.transform, "HelpPanel", new Vector2(1000, 760));
@@ -144,7 +144,6 @@ namespace LastSignal.EditorTools
                 so.Ref("winQuitButton", winQuit);
                 so.Ref("sensitivitySlider", sensitivity);
                 so.Ref("volumeSlider", volume);
-                so.Ref("wildlifeToggle", wildlife);
                 so.Ref("invertYToggle", invert);
                 so.Ref("recordingSource", recording);
             });

@@ -18,6 +18,8 @@ namespace LastSignal
         InputActionMap playerMap, uiMap;
         InputAction move, look, jump, sprint, interact, pause, journal, useMedkit;
         InputAction cancel, navigate, submit;
+        // Optional actions: older copies of the action asset may not have them, so lookups are non-throwing.
+        InputAction map, uiMapToggle, zoom;
         int contextChangedFrame = -1;
 
         public Context Current { get; private set; } = Context.UI;
@@ -47,6 +49,9 @@ namespace LastSignal
             cancel = uiMap.FindAction("Cancel", true);
             navigate = uiMap.FindAction("Navigate", true);
             submit = uiMap.FindAction("Submit", true);
+            map = playerMap.FindAction("Map");
+            zoom = playerMap.FindAction("Zoom");
+            uiMapToggle = uiMap.FindAction("Map");
             SetContext(Context.UI);
             return true;
         }
@@ -83,6 +88,11 @@ namespace LastSignal
         public bool MedkitPressed => Gameplay && Fresh && useMedkit.WasPressedThisFrame();
         /// <summary>Escape / Start: pause in gameplay, close or go back in UI.</summary>
         public bool BackPressed => Fresh && (Gameplay ? pause.WasPressedThisFrame() : Ui && cancel.WasPressedThisFrame());
+        /// <summary>M / D-pad down: opens the map in gameplay, closes it in UI context.</summary>
+        public bool MapPressed => Fresh && (Gameplay ? map != null && map.WasPressedThisFrame() : Ui && uiMapToggle != null && uiMapToggle.WasPressedThisFrame());
+        /// <summary>Camera distance input. Positive zooms in. Mouse wheel gives per-frame deltas; shoulders give -1..1.</summary>
+        public float Zoom => Gameplay && zoom != null ? zoom.ReadValue<float>() : 0f;
+        public bool ZoomIsPointer => Gameplay && zoom != null && zoom.activeControl != null && zoom.activeControl.device is Pointer;
         public Vector2 Navigate => Ui ? navigate.ReadValue<Vector2>() : Vector2.zero;
         public bool SubmitPressed => Ui && Fresh && submit.WasPressedThisFrame();
 

@@ -2,7 +2,10 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 namespace LastSignal
 {
-    /// <summary>Standalone movement preview; does not create or advance mission state.</summary>
+    /// <summary>
+    /// Standalone movement preview; does not create or advance mission state. Survival does not apply here, so
+    /// swimming has no stamina cost. R (keyboard only) and clicking to resume are preview-only developer conveniences.
+    /// </summary>
     public sealed class IslandMovementPreview : MonoBehaviour
     {
         [SerializeField] InputRouter input;
@@ -12,12 +15,17 @@ namespace LastSignal
         [SerializeField] float spawnYaw;
         [SerializeField] IslandMapView map;
         [SerializeField] string previewTitle = "Scene 5 — Remy movement preview";
+        string notice;
+        float noticeUntil;
         void Start()
         {
             Application.targetFrameRate = 60;
             input.Initialize(); player.BindPreview(input); Resume();
+            player.WaterStateChanged += s => { if (s == WaterState.Swimming) Notice("Swimming — Shift swims faster. (No stamina cost in the preview.)"); };
+            player.SwimWarning += () => Notice("Too far from shore — the current pushes you back toward land.");
             player.Teleport(spawn, Quaternion.Euler(0, spawnYaw, 0));
         }
+        void Notice(string text) { notice = text; noticeUntil = Time.unscaledTime + 4f; }
         void Update()
         {
             if (map != null && map.IsOpen) return;
@@ -34,9 +42,10 @@ namespace LastSignal
         void OnGUI()
         {
             if (map != null && map.IsOpen) return;
-            GUI.Box(new Rect(16,16,530,52), input.Current == InputRouter.Context.Gameplay
+            GUI.Box(new Rect(16,16,560,52), input.Current == InputRouter.Context.Gameplay
                 ? previewTitle + "\nWASD move · Mouse orbit · Wheel zoom · Shift run · Space jump · R return · M map · Esc cursor"
                 : "Movement paused — click the Game view to resume");
+            if (notice != null && Time.unscaledTime < noticeUntil) GUI.Box(new Rect(16,74,560,26), notice);
         }
     }
 }

@@ -14,6 +14,8 @@ namespace LastSignal
         [SerializeField] HudView hud;
         [SerializeField] JournalView journal;
         [SerializeField] TuningView tuning;
+        [Tooltip("Optional island map. When set, the Map action opens it as a modal panel.")]
+        [SerializeField] IslandMapView map;
         [Header("Panels")]
         [SerializeField] GameObject titlePanel;
         [SerializeField] GameObject pausePanel;
@@ -43,7 +45,6 @@ namespace LastSignal
         [Header("Options")]
         [SerializeField] Slider sensitivitySlider;
         [SerializeField] Slider volumeSlider;
-        [SerializeField] Toggle wildlifeToggle;
         [SerializeField] Toggle invertYToggle;
         [Header("Audio")]
         [SerializeField] AudioSource recordingSource;
@@ -59,11 +60,15 @@ namespace LastSignal
         public string ReaderHeader => readerHeader != null ? readerHeader.text : string.Empty;
         public TuningView Tuning => tuning;
         public JournalView Journal => journal;
+        public IslandMapView Map => map;
+        public bool HasMap => map != null && map.IsReady;
+        public bool IsMapOpen => map != null && openModal != null && openModal == map.FullPanel;
 
         public void Bind(GameSession owner)
         {
             session = owner;
             hud.Bind(owner);
+            if (map != null) map.Bind(owner);
             premiseText.text = owner.Config.Premise;
 
             startButton.onClick.AddListener(owner.BeginPlay);
@@ -84,8 +89,6 @@ namespace LastSignal
             sensitivitySlider.onValueChanged.AddListener(v => LastSignalSettings.LookSensitivity = v);
             volumeSlider.SetValueWithoutNotify(LastSignalSettings.MasterVolume);
             volumeSlider.onValueChanged.AddListener(v => LastSignalSettings.MasterVolume = v);
-            wildlifeToggle.SetIsOnWithoutNotify(LastSignalSettings.WildlifeEnabled);
-            wildlifeToggle.onValueChanged.AddListener(v => LastSignalSettings.WildlifeEnabled = v);
             invertYToggle.SetIsOnWithoutNotify(LastSignalSettings.InvertY);
             invertYToggle.onValueChanged.AddListener(v => LastSignalSettings.InvertY = v);
 
@@ -156,6 +159,13 @@ namespace LastSignal
             ShowModal(journal.gameObject);
         }
 
+        public void OpenMap()
+        {
+            if (!HasMap) return;
+            map.Open();
+            ShowModal(map.FullPanel);
+        }
+
         public void OpenTuning(RadioStation station)
         {
             tuning.Open(session, station);
@@ -182,6 +192,7 @@ namespace LastSignal
         {
             if (panel == tuning.gameObject) tuning.Close();
             else if (panel == journal.gameObject) journal.Close();
+            else if (map != null && panel == map.FullPanel) map.Close();
             else panel.SetActive(false);
             if (recordingSource != null) recordingSource.Stop();
         }

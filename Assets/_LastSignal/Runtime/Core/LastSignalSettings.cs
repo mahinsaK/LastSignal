@@ -8,7 +8,6 @@ namespace LastSignal
     {
         const string SensitivityKey = "LastSignal.LookSensitivity";
         const string VolumeKey = "LastSignal.MasterVolume";
-        const string WildlifeKey = "LastSignal.WildlifeEnabled";
         const string InvertYKey = "LastSignal.InvertY";
 
         public const float MinSensitivity = 0.02f;
@@ -27,13 +26,6 @@ namespace LastSignal
         {
             get => Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, 0.8f));
             set { PlayerPrefs.SetFloat(VolumeKey, Mathf.Clamp01(value)); AudioListener.volume = MasterVolume; Changed?.Invoke(); }
-        }
-
-        /// <summary>Optional placeholder patrol agent. On by default; can be disabled from the pause menu.</summary>
-        public static bool WildlifeEnabled
-        {
-            get => PlayerPrefs.GetInt(WildlifeKey, 1) == 1;
-            set { PlayerPrefs.SetInt(WildlifeKey, value ? 1 : 0); Changed?.Invoke(); }
         }
 
         public static bool InvertY

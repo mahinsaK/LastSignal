@@ -44,6 +44,29 @@ namespace LastSignal
             return sprinting;
         }
 
+        /// <summary>True while swimming with no stamina left; health is draining.</summary>
+        public bool SwimFatigued { get; private set; }
+
+        /// <summary>
+        /// Advances stamina while swimming. Swimming always costs stamina (more when fast) and never refills it.
+        /// With no stamina left the survivor cannot swim fast and loses health until they reach shallow water.
+        /// Returns whether the survivor is swimming fast this tick.
+        /// </summary>
+        public bool TickSwim(float deltaTime, bool wantsFast, bool isMoving, float time)
+        {
+            var fast = wantsFast && isMoving && !Exhausted && Stamina > 0f;
+            var drain = fast ? settings.fastSwimDrainPerSecond : settings.swimDrainPerSecond;
+            Stamina = Math.Max(0f, Stamina - drain * deltaTime);
+            regenTimer = settings.staminaRegenDelay;
+            if (Stamina <= 0f) Exhausted = true;
+            SwimFatigued = Stamina <= 0f;
+            if (SwimFatigued) Damage(settings.exhaustedSwimDamagePerSecond * deltaTime, time);
+            return fast;
+        }
+
+        /// <summary>Called when the survivor leaves deep water.</summary>
+        public void EndSwim() => SwimFatigued = false;
+
         /// <summary>Spends stamina for a jump if available. Jumping is still allowed when tired; it just costs nothing extra.</summary>
         public void SpendJumpStamina()
         {
@@ -78,6 +101,7 @@ namespace LastSignal
         {
             Health = Math.Max(Health, settings.maxHealth * settings.respawnHealthFraction);
             RefillStamina();
+            SwimFatigued = false;
         }
     }
 }

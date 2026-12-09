@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace LastSignal
 {
@@ -12,19 +11,25 @@ namespace LastSignal
         [SerializeField] float distance = 4f;
         [SerializeField] float shoulder = 0.45f;
         [SerializeField] float collisionRadius = 0.18f;
+        [SerializeField] float minDistance = 2.4f;
+        [SerializeField] float maxDistance = 5.5f;
+        [Tooltip("While the pivot is above water, the camera is kept at least this far above the surface, so the view never splits at the waterline.")]
+        [SerializeField] float waterClearance = 0.25f;
         readonly RaycastHit[] hits = new RaycastHit[32];
-        PlayerController player;
         float currentDistance;
         public Camera View => view;
         public float Distance => currentDistance;
+        public float TargetDistance => distance;
 
-        void Awake() { player = followTarget != null ? followTarget.GetComponent<PlayerController>() : null; Snap(); }
+        void Awake() => Snap();
         public void Snap() { currentDistance = distance; Resolve(0f); }
+
+        /// <summary>Changes the desired boom length. Input is read by the player controller through the InputRouter.</summary>
+        public void AdjustDistance(float delta) => distance = Mathf.Clamp(distance + delta, minDistance, maxDistance);
+
         void LateUpdate()
         {
             if (view == null || followTarget == null) return;
-            if (player != null && player.MotionActive && Mouse.current != null)
-                distance = Mathf.Clamp(distance - Mouse.current.scroll.ReadValue().y * 0.003f, 2.4f, 5.5f);
             Resolve(Time.unscaledDeltaTime);
         }
         void Resolve(float dt)
@@ -42,7 +47,10 @@ namespace LastSignal
                 if (!hits[i].transform.IsChildOf(followTarget)) allowed = Mathf.Min(allowed, Mathf.Max(0.08f, hits[i].distance - 0.08f));
             // Pull in immediately at obstacles; ease out without passing through them.
             currentDistance = dt <= 0f || allowed < currentDistance ? allowed : Mathf.Lerp(currentDistance, allowed, 1f - Mathf.Exp(-10f * dt));
-            view.transform.position = transform.position + direction * currentDistance;
+            var position = transform.position + direction * currentDistance;
+            if (WaterBody.TryGetSurface(transform.position, out var surface) && transform.position.y > surface)
+                position.y = Mathf.Max(position.y, surface + Mathf.Min(waterClearance, transform.position.y - surface));
+            view.transform.position = position;
             view.transform.rotation = transform.rotation;
         }
     }

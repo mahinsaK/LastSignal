@@ -9,71 +9,43 @@ namespace LastSignal.EditorTools
 {
     /// <summary>
     /// Explicitly invoked, rerunnable setup. It never runs on import or launch.
-    /// - Import settings and definition assets are only created when missing (team edits win).
-    /// - The Island scene is only built when it does not exist. A rebuild must be requested explicitly and first
-    ///   copies the current scene to Scenes/Backups.
+    /// Import settings and definition assets are only created when missing (team edits win). The game scene itself is
+    /// built by <see cref="CoastalIslandBuilder"/>.
     /// </summary>
     public static class LastSignalSetup
     {
-        public const string ScenePath = BuildKit.Root + "/Scenes/Island.unity";
         const string InputPath = "Assets/InputSystem_Actions.inputactions";
 
-        [MenuItem("Last Signal/Setup/Build Foundation (safe, keeps existing scene)")]
-        public static void BuildFoundationMenu() => Debug.Log(BuildFoundation(false));
+        [MenuItem("Last Signal/Setup/Build Foundation (data, imports, build settings)")]
+        public static void BuildFoundationMenu() => Debug.Log(BuildFoundation());
 
-        [MenuItem("Last Signal/Setup/Rebuild Island Scene (backs up current first)")]
-        public static void RebuildSceneMenu()
-        {
-            if (EditorUtility.DisplayDialog("Rebuild Island scene?",
-                    "The current Island scene is copied to Scenes/Backups, then regenerated from the builder. Hand edits in the current scene stay only in the backup.",
-                    "Back up and rebuild", "Cancel"))
-                Debug.Log(BuildFoundation(true));
-        }
-
-        [MenuItem("Last Signal/Validate Island Scene")]
+        [MenuItem("Last Signal/Validate Open Scene")]
         public static void ValidateMenu()
         {
-            var problems = SceneValidator.ValidateOpenScene();
+            // Island_v2 is a systems-only scene until the mission is placed there.
+            var systemsOnly = UnityEngine.SceneManagement.SceneManager.GetActiveScene().path == CoastalIslandBuilder.ScenePath;
+            var problems = SceneValidator.ValidateOpenScene(requireMission: !systemsOnly);
             if (problems.Count == 0) Debug.Log("[LastSignal] Validation passed: no problems found.");
             foreach (var p in problems) Debug.LogError("[LastSignal] " + p);
         }
 
         /// <summary>Entry point for `unity command script run`. Returns a human-readable report.</summary>
-        public static string BuildFoundation(bool rebuildScene)
+        public static string BuildFoundation()
         {
             var report = new System.Text.StringBuilder();
             report.AppendLine(ConfigureOfficialImports());
             var content = ContentDefinitions.CreateOrLoad();
             report.AppendLine("Definitions ready: " + content.Config.Objectives.Count + " objectives, " + content.Config.Items.Count + " items, " + content.Config.Clues.Count + " clues.");
-
-            var input = AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputPath);
-            if (input == null) throw new InvalidOperationException($"Missing {InputPath}. It is the project's action asset with Player/UI maps.");
-
-            var exists = File.Exists(ScenePath);
-            if (exists && !rebuildScene)
+            if (AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputPath) == null)
+                throw new InvalidOperationException($"Missing {InputPath}. It is the project's action asset with Player/UI maps.");
+            if (File.Exists(CoastalIslandBuilder.ScenePath))
             {
-                report.AppendLine($"Kept existing scene {ScenePath} (use the Rebuild menu to regenerate).");
+                EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(CoastalIslandBuilder.ScenePath, true) };
+                report.AppendLine("Build settings: Island_v2 is the only scene in the build.");
             }
-            else
-            {
-                if (exists)
-                {
-                    BuildKit.EnsureFolder(BuildKit.Root + "/Scenes/Backups");
-                    var backup = $"{BuildKit.Root}/Scenes/Backups/Island_{DateTime.Now:yyyyMMdd_HHmmss}.unity";
-                    AssetDatabase.CopyAsset(ScenePath, backup);
-                    report.AppendLine("Backed up current scene to " + backup);
-                }
-                BuildKit.EnsureFolder(BuildKit.Root + "/Scenes");
-                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-                new LevelBuilder(content).Build(new InputActionsRef(input));
-                EditorSceneManager.SaveScene(scene, ScenePath);
-                report.AppendLine("Built scene " + ScenePath);
-            }
-
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            else report.AppendLine("Island_v2 does not exist yet: run Last Signal > Setup > Build Island v2.");
             PlayerSettings.productName = "Last Signal";
             AssetDatabase.SaveAssets();
-            report.AppendLine("Build settings: Island is the only scene in the build.");
             return report.ToString();
         }
 

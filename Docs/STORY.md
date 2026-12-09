@@ -13,10 +13,13 @@ These are working assumptions, not final lore. Every line of in-game text is a p
 
 ## Route
 
+The route below is the plan. It is not placed on the Coast A island (`Island_v2`) yet.
+
+
 | Area | What the player does | Official asset |
 |---|---|---|
 | Beach and camp | Reads the note, recording and evidence. Opens the **supply crate** for the winch crank and first-aid kits. Takes the **power lead** from the dead floodlight. | Crate, cable |
-| Ravine and jungle | Fits the crank to the winch to raise the **bridge**, then crosses. A ridge offers three ways on: the west gap (patrol agent), the central steam vents (damage), and a gate that only opens from the station side (a return shortcut). The **operator's cache** crate holds the transceiver module. | Bridge, crate |
+| Ravine and jungle | Fits the crank to the winch to raise the **bridge**, then crosses. A ridge offers ways on: the steam vents (damage) and a gate that only opens from the station side (a return shortcut). The **operator's cache** crate holds the transceiver module. | Bridge, crate |
 | Communication station | Inspects the status panel to learn the faults. Installs the module in rack slot 2 and connects the power lead at the generator. Sets the breakers to stay within 4 kW while feeding the radio room (B) and the amplifier (D), then starts the generator. Tunes the **radio** to 27.65 MHz and transmits. | Cable, radio |
 
 The ending is a live reply from Rescue Coordination, followed by the win screen.

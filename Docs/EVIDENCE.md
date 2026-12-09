@@ -1,58 +1,26 @@
-# Test and build evidence
+# Test and verification evidence
 
-**Historical foundation results below.** For the subsequent third-person/island changes and new verification, read [THIRD_PERSON_UPGRADE.md](THIRD_PERSON_UPGRADE.md). The original build described below remains the fallback app.
+All results are from one machine: MacBook Air, Apple M5, 16 GB, macOS, Unity 6000.6.10f1. **Nothing has been tested on Windows. No player build of the current version exists.**
 
-All results below are from one machine: MacBook Air, Apple M5, 16 GB, macOS, Unity 6000.6.10f1. **Nothing has been tested on Windows.**
+## Current foundation (10 December 2026)
 
-## Automated tests
-
-Run from the Editor's Test Runner or with `unity command test run --mode editor|playmode --filter LastSignal`.
-
-| Suite | Result | Notes |
-|---|---|---|
-| EditMode | 24/24 passed | Inventory, facts, objectives, power grid model, tuning model, patrol brain, definitions |
-| PlayMode | 9/9 passed, 38.6 s | Includes a 30.1 s full-route test |
-
-The full-route PlayMode test drives the whole game to the rescue ending. It covers:
-- wrong-order and repeated actions
-- restarting
-- collapsing and waking at a checkpoint
-- first aid
-- pause and modal input
-- steam vents
-- the ravine fall
-- the placeholder agent
-- the wildlife option
-
-## Scene validation
-
-`Last Signal > Validate Island Scene` reports **VALID** for `Assets/_LastSignal/Scenes/Island.unity`. It checks that the required objects, the stable IDs and all four official assets are present and wired up.
-
-## macOS build (9 Dec 2026)
-
-| Item | Value |
+| Check | Result |
 |---|---|
-| Target | StandaloneOSX, built from the open Editor |
-| Result | Succeeded, 0 errors |
-| Build time | 240 s |
-| Size | 126 MB (`Builds/macOS/LastSignal.app`, git-ignored) |
-| Architecture | **arm64 only** (Apple Silicon). Intel Macs are not supported yet. Universal is deferred to the final build |
-| Warnings | 345. All are shader warnings from the `com.unity.ai.inference` (Sentis) package, none from game code |
+| Compilation | 0 C# errors |
+| EditMode tests | **31/31 passed**: inventory, facts, objectives, definitions, power grid and tuning models, swim rules, shore search, swim stamina, Island_v2 scene validation |
+| Scene validation | `Island_v2.unity` passes (systems-only mode: a missing radio station is not reported until the mission is placed) |
+| PlayMode tests | **Not run yet** on the final version. `Tests/PlayMode/IslandV2Tests.cs` (7 tests: boot, walk/run speeds and continuous motion, floating and swim animation, shore push-back, swimming back to land, map modal, fall-through safety) compiles but its results are not recorded here |
+| Terrain asset | Two unused duplicate splat textures removed from `Scene5_CoastA_Terrain.asset` (98.7 MB → 56 MB); layer weights compared before and after: no change; reimport produced no warning |
 
-**Launch outside Unity.** The app was opened twice from Finder/`open`:
-- It started on Metal (Apple M5) at the native resolution, 2940×1846.
-- It loaded the scene with no errors or exceptions in `~/Library/Logs/DefaultCompany/Last Signal/Player.log`.
-- The user confirmed that the title screen and game looked right.
-- The app makes no network calls for gameplay.
+Run the tests from the Test Runner or with `unity command test run --mode editor|playmode --filter LastSignal` (PlayMode needs `--async-tests true`, then `unity command test status`).
 
-**Settings in the build:**
-- Quality level "PC"
-- VSync off, no frame-rate cap
-- Fullscreen Window at native resolution
+## Removed with the old game
 
-## Performance
+The old primitive `Island.unity`, its art, the procedural survivor, the level builders, the patrol agent and the old macOS apps were deleted on 10 December 2026. Their test results (the full-route PlayMode test and the patrol tests) no longer apply. The full-route test should be rewritten once the mission is placed on Island_v2.
 
-The packaged build has **not been profiled yet**, and no frame rate is claimed. Editor-only samples varied too much to quote. The biggest known cost is the 1M-triangle cable mesh (see [TASKS.md](TASKS.md)).
+## Earlier preview checks (10 December 2026)
+
+Recorded in `Docs/Verification/`: the coastal preview check (continuous walk, sprint, trunk collisions, no ocean collider) and the Coast A / higher-coast notes. Those were measured at the earlier speeds (walk 1.65, run 4.8 m/s).
 
 ## Measured official assets
 
@@ -66,33 +34,12 @@ The packaged build has **not been profiled yet**, and no frame rate is claimed. 
 
 ## Known limitations
 
-- No save/load. Progress lasts only for the session; settings are kept in PlayerPrefs.
-- Menus need the mouse. Gamepad menu navigation is off.
-- Art and audio are placeholders, and there is no ambient sound.
+- The mission is not placed on the new island; the HUD objectives point at things that aren't there yet.
+- No performance measurement of Island_v2 yet (2.5 km terrain with a 2049² heightmap, 251 foliage GameObjects).
+- Sprint stamina is still tuned for the old small map (about 5 s of running).
+- No save/load. Settings are kept in PlayerPrefs.
+- Menus need the mouse; gamepad menu navigation is off.
+- Sounds are generated placeholders; there is no ambience or swimming sound.
+- Swimming is surface-only. There is no diving; the underwater view only shows if the camera is forced below the surface.
 - The UI uses legacy uGUI Text, not TextMeshPro.
-- The bridge uses a placeholder wood material because its textures are missing.
-- The cable mesh is far heavier than it needs to be.
-- The macOS build is arm64 only. Windows is untested and its build module isn't installed.
-- The packaged build hasn't been profiled.
-- The placeholder patrol agent is a capsule. The route doesn't depend on it.
-- Where to submit (Google Drive or public GitHub) is still unresolved. Nothing has been published.
-
-
-## Coastal asset preview — 10 December 2026
-
-Scene: `Assets/_LastSignal/Scenes/Previews/Scene5_CoastalPreview.unity`. This is a separate asset-review scene, copied from `Scene5_RemyMovement`; it is not the mission route or a new packaged build. The shared Scene 5 terrain data is unchanged. Preview spawn is (2040, 36.44, 2180), facing 285 degrees; ocean level is 35m, below the original central-basin spawn (~41m).
-
-- Imported WaterWorks ocean surface and Yughues foliage render in the current Unity 6000.6 / URP 17 / Metal Editor. Surface Shader Graph reports supported=True and zero shader errors. The incompatible legacy underwater assets are archived outside Assets, not enabled.
-- Placed 45 palms and 206 bushes in a limited coastal area, leaving a walking corridor. Accurate trunk mesh colliders replace initial approximate capsule colliders. Water has no collider.
-- `AgentScripts/TestRemyThreeJumps.cs` passed idle, walking and running jump selection, variant retention after input release, and grounded return on the coastal terrain.
-- `AgentScripts/VerifyCoastalPreview.cs` passed: 6.66m continuous walk, smallest forward sample 0.198m, sprint speed 4.80m/s, grounded at completion; 53 trunk mesh colliders and a trunk raycast passed. No missing scripts or unsupported renderer material shaders; camera depth/opaque textures enabled; no ocean collider. Result: `Docs/Verification/CoastalPreview-20261210.txt`.
-- Diagnostic attempts before the final check exposed test-harness problems: unsupported ClosestPoint on a non-convex mesh collider, then interrupted/disabled preview input initialization. These were not recorded as passes. The final check reloads the saved scene and explicitly binds gameplay input, restoring temporary settings afterward.
-
-This checks the local Editor preview. It does not establish packaged performance, whole-island vegetation coverage, underwater rendering, swimming, or completion of the new map's mission/story integration.
-
-
-## Approved coast option A — 10 December 2026
-
-User selected A (higher coast, dry central valley) from an AI-generated concept comparison. Applied to `Scene5_CoastalPreview.unity`: sea raised from 35m to 39.5m. A uniform sample across the terrain changed submerged area from 8.3% to 16.0%; this percentage is the terrain rectangle, not the entire ocean plane. The original basin sample remains dry at 40.93m. This is a terrain-constrained implementation of the concept, not a pixel-exact reproduction of the generated illustration. Terrain geometry remains unchanged.
-
-Relocated all 251 foliage instances onto dry terrain; zero bases below sea level. Preview spawn changed to (2040, 40.98, 2000), facing 285 degrees. Updated minimap chart and beach-start marker. Preserved prior scene as `ThirdPartySourceArchive/SceneBackups/Scene5_CoastalPreview-before-optionA.unity`. Checks limited to new shoreline, dry placement and visual review; previous movement/jump/collision checks were not rerun. Result: `Docs/Verification/HigherCoastA-20261210.txt`.
+- Where to submit (Google Drive or public GitHub) is unresolved. Nothing has been published.
